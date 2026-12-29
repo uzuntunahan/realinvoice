@@ -1,5 +1,13 @@
 'use client';
 
+import {
+  formatCurrencyTR,
+  formatDateTR,
+  getDisplayInvoiceNumber,
+  isDeletedInvoice,
+} from '../utils/formatters';
+import { EditIcon, EyeIcon, FileTextIcon, TrashIcon } from './Icons';
+
 interface InvoiceListProps {
   invoices: any[];
   loading: boolean;
@@ -8,36 +16,119 @@ interface InvoiceListProps {
   onViewDetails: (invoice: any) => void;
 }
 
-export default function InvoiceList({ invoices, loading, onEdit, onDelete, onViewDetails }: InvoiceListProps) {
-  if (loading) return <p>Faturalar yükleniyor...</p>;
-  if (invoices.length === 0) return <p style={{ color: '#888' }}>Henüz fatura kaydı bulunamadı.</p>;
-
+export default function InvoiceList({
+  invoices,
+  loading,
+  onEdit,
+  onDelete,
+  onViewDetails,
+}: InvoiceListProps) {
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '15px' }}>
-      <thead>
-        <tr style={{ backgroundColor: '#f4f4f5', textAlign: 'left', borderBottom: '2px solid #e4e4e7' }}>
-          <th style={{ padding: '12px' }}>Fatura No</th>
-          <th style={{ padding: '12px' }}>Müşteri Unvanı</th>
-          <th style={{ padding: '12px' }}>Toplam Tutar</th>
-          <th style={{ padding: '12px' }}>Tarih</th>
-          <th style={{ padding: '12px', textAlign: 'center' }}>Aksiyonlar</th>
-        </tr>
-      </thead>
-      <tbody>
-        {invoices.map((invoice, index) => (
-          <tr key={invoice.invoiceId || index} style={{ borderBottom: '1px solid #e4e4e7' }}>
-            <td style={{ padding: '12px' }}>{invoice.invoiceNumber}</td>
-            <td style={{ padding: '12px' }}>{invoice.customerTitle || 'Belirtilmemiş'}</td>
-            <td style={{ padding: '12px' }}>{invoice.totalAmount} TL</td>
-            <td style={{ padding: '12px' }}>{invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString('tr-TR') : '-'}</td>
-            <td style={{ padding: '12px', display: 'flex', gap: '8px', justifyContent: 'center' }}>
-              <button onClick={() => onViewDetails(invoice)} style={{ padding: '6px 12px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Detay</button>
-              <button onClick={() => onEdit(invoice)} style={{ padding: '6px 12px', backgroundColor: '#eab308', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Düzenle</button>
-              <button onClick={() => onDelete(invoice.invoiceId)} style={{ padding: '6px 12px', backgroundColor: '#dc2626', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Sil</button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <section className="panel" aria-labelledby="invoice-list-heading">
+      <div className="panel-header">
+        <div>
+          <h2 id="invoice-list-heading" className="panel-title">
+            Fatura Listesi
+          </h2>
+          <p className="panel-subtitle">
+            Kayıtlı faturaları görüntüleyin, düzenleyin veya detaylarını inceleyin
+          </p>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="loading-state">
+          <div className="spinner" aria-hidden="true" />
+          <span>Faturalar yükleniyor...</span>
+        </div>
+      ) : invoices.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon-wrap">
+            <FileTextIcon size={24} />
+          </div>
+          <p className="empty-title">Henüz fatura kaydı bulunmuyor.</p>
+          <p className="empty-text">
+            Sağdaki formu kullanarak ilk faturanızı oluşturabilirsiniz.
+          </p>
+        </div>
+      ) : (
+        <div className="table-responsive">
+          <table className="invoice-table">
+            <thead>
+              <tr>
+                <th>Fatura No</th>
+                <th>Müşteri Unvanı</th>
+                <th className="amount-col">Toplam Tutar</th>
+                <th>Tarih</th>
+                <th className="actions-col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((invoice, index) => {
+                // Soft Delete ile işaretlenen faturaları görsel olarak ayırıyoruz
+                const deleted = isDeletedInvoice(invoice.invoiceNumber);
+                const displayNumber = getDisplayInvoiceNumber(invoice.invoiceNumber);
+
+                return (
+                  <tr
+                    key={invoice.invoiceId || index}
+                    className={deleted ? 'invoice-row-deleted' : ''}
+                  >
+                    <td>
+                      <div className="invoice-no-wrap">
+                        <span className="invoice-no-text tabular-nums">{displayNumber}</span>
+                        {deleted && <span className="badge-deleted">Silindi</span>}
+                      </div>
+                    </td>
+                    <td className="customer-cell">
+                      {invoice.customerTitle || 'Belirtilmemiş'}
+                    </td>
+                    <td className="amount-col">
+                      <span className="amount-value tabular-nums">
+                        {formatCurrencyTR(invoice.totalAmount)}
+                      </span>
+                    </td>
+                    <td className="date-cell tabular-nums">
+                      {formatDateTR(invoice.invoiceDate)}
+                    </td>
+                    <td className="actions-col">
+                      <div className="actions-group">
+                        <button
+                          type="button"
+                          className="btn-action btn-action-detail"
+                          onClick={() => onViewDetails(invoice)}
+                          title="Fatura detayını görüntüle"
+                        >
+                          <EyeIcon size={14} />
+                          <span>Detay</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-action btn-action-edit"
+                          onClick={() => onEdit(invoice)}
+                          title="Faturayı düzenle"
+                        >
+                          <EditIcon size={14} />
+                          <span>Düzenle</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-action btn-action-delete"
+                          onClick={() => onDelete(invoice.invoiceId)}
+                          title="Faturayı sil"
+                        >
+                          <TrashIcon size={14} />
+                          <span>Sil</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

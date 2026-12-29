@@ -1,6 +1,16 @@
-export const metadata = {
-  title: 'Kurumsal Fatura Yönetim Paneli',
-  description: 'Spring Boot + Next.js Staj Projesi',
+import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+});
+
+export const metadata: Metadata = {
+  title: 'Kurumsal Fatura Takip Sistemi',
+  description: 'Kurumsal Fatura Takip ve Yönetim Sistemi',
 };
 
 export default function RootLayout({
@@ -9,9 +19,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr">
-      <body style={{ margin: 0, backgroundColor: '#f3f4f6' }}>
-        {/* Tüm sayfalarımız ve bileşenlerimiz otomatik olarak bu children alanına yerleşecek */}
+    <html lang="tr" className={plusJakartaSans.variable}>
+      <body>
+        {/* Tüm sayfalar ve bileşenler bu alan içinde render edilir */}
         {children}
       </body>
     </html>

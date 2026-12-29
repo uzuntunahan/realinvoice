@@ -33,7 +33,7 @@ build/
 .vscode/
 
 target/
-*.iml
+*.imlSS
 .idea/
 .mvn/
 frontend/.next/*

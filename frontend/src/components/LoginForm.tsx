@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { authService } from '../services/authService';
 import { User } from '../types';
+import { AlertCircleIcon, LockIcon, ReceiptIcon, UserIcon } from './Icons';
 
 interface LoginFormProps {
   onLoginSuccess: (user: User) => void;
@@ -11,29 +12,103 @@ interface LoginFormProps {
 export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage('');
+    setIsSubmitting(true);
+
     try {
       const data = await authService.login(userName, password);
       if (data.success) {
         onLoginSuccess({ userId: data.userId, userName: data.userName, role: data.role });
       } else {
-        alert('Giriş başarısız!');
+        setErrorMessage('Kullanıcı adı veya şifre hatalı.');
       }
     } catch (error) {
       console.error(error);
+      setErrorMessage('Sunucuya bağlanılamadı. Lütfen bağlantınızı kontrol edin.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f3f4f6' }}>
-      <form onSubmit={handleSubmit} style={{ backgroundColor: 'white', padding: '40px', borderRadius: '8px', width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-        <h2 style={{ textAlign: 'center' }}>Fatura Sistemi Giriş</h2>
-        <input type="text" placeholder="Kullanıcı Adı" required style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px' }} onChange={(e) => setUserName(e.target.value)} />
-        <input type="password" placeholder="Şifre" required style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px' }} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" style={{ padding: '12px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Giriş Yap</button>
-      </form>
-    </div>
+    <main className="login-page">
+      <div className="login-card">
+        <div className="login-header">
+          <div className="login-logo">
+            <ReceiptIcon size={24} />
+          </div>
+          <div>
+            <h1 className="login-title">Fatura Takip Sistemi</h1>
+            <p className="login-subtitle">Kurumsal yönetim paneline giriş yapın</p>
+          </div>
+        </div>
+
+        <div className="login-body">
+          {errorMessage && (
+            <div className="login-error" role="alert">
+              <AlertCircleIcon size={16} />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="form-stack">
+            <div className="form-group">
+              <label htmlFor="login-username" className="form-label">
+                Kullanıcı Adı
+              </label>
+              <div className="input-with-icon">
+                <span className="input-icon">
+                  <UserIcon size={16} />
+                </span>
+                <input
+                  id="login-username"
+                  type="text"
+                  className="form-input"
+                  placeholder="Kullanıcı adınızı girin"
+                  value={userName}
+                  autoComplete="username"
+                  required
+                  onChange={(e) => setUserName(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="login-password" className="form-label">
+                Şifre
+              </label>
+              <div className="input-with-icon">
+                <span className="input-icon">
+                  <LockIcon size={16} />
+                </span>
+                <input
+                  id="login-password"
+                  type="password"
+                  className="form-input"
+                  placeholder="Şifrenizi girin"
+                  value={password}
+                  autoComplete="current-password"
+                  required
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Giriş yapılıyor...' : 'Giriş Yap'}
+            </button>
+          </form>
+
+          <p className="login-footer-note">
+            Kurumsal Fatura Takip Sistemi &copy; {new Date().getFullYear()}
+          </p>
+        </div>
+      </div>
+    </main>
   );
 }
